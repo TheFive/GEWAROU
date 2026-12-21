@@ -1,0 +1,12 @@
+# Echte Tracks niemals veröffentlichen
+/Daten/
+/beispiele/
+*.gpx
+*.GPX
+*.zip
+*.gewarou
+# Ausnahme: künstliche Testdaten
+!/test/**/*.gpx
+
+node_modules/
+.DS_Store

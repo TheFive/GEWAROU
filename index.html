@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.opentopomap.org; style-src 'self' 'unsafe-inline'">
+<title>GEWAROU</title>
+<meta name="description" content="War ich hier schon mal?">
+<meta name="theme-color" content="#1f5c3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GEWAROU">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="map"></div>
+
+<button id="answer" type="button" aria-live="polite"><strong>Lade Tracks …</strong><span></span></button>
+
+<div id="tools">
+  <button id="btn-filter" type="button">Filter</button>
+  <button id="btn-menu" type="button">Tracks</button>
+  <button id="btn-locate" type="button" aria-label="Wo bin ich?">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+  </button>
+</div>
+
+<section id="sheet" hidden aria-labelledby="sheet-title">
+  <header><h2 id="sheet-title"></h2><button id="sheet-close" type="button" aria-label="Schließen">×</button></header>
+  <div id="sheet-body"></div>
+</section>
+
+<input id="file" type="file" multiple hidden>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
