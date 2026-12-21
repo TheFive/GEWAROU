@@ -32,15 +32,19 @@ let follow = true;
 let ready = false;
 const enabled = { Wanderung: true, Walk: true, Unbekannt: true, ...store.get('types', {}) };
 const isOn = t => enabled[t.type] === true;
+const colors = store.get('colors', {}); // nur selbst gewählte Farben, sonst gilt COLOR
+const colorOf = type => colors[type] ?? COLOR;
 
 // ---------- Karte ----------
 const view = store.get('view', { c: [51.2, 10.4], z: 6 });
 const map = L.map('map', { zoomControl: false, preferCanvas: true }).setView(view.c, view.z);
 map.attributionControl.setPrefix(false);
 const osmCredit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende';
+const osm = className => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  { maxZoom: 19, crossOrigin: true, attribution: osmCredit, className });
 const bases = {
-  Karte: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    { maxZoom: 19, crossOrigin: true, attribution: osmCredit }),
+  Karte: osm(''),
+  Grau: osm('grau'), // gleiche Kacheln, per CSS entfärbt: teilt sich den Offline-Speicher mit „Karte“
   Topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
     { maxZoom: 19, maxNativeZoom: 17, crossOrigin: true, attribution: `${osmCredit}, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)` }),
 };
@@ -62,7 +66,7 @@ function drawTracks() {
   lines.clearLayers();
   for (const t of tracks) {
     if (!isOn(t)) continue;
-    t.line ??= L.polyline(latLngs(t), { renderer: canvas, interactive: false, color: COLOR, weight: 3, opacity: 0.6, smoothFactor: 1.5 });
+    t.line ??= L.polyline(latLngs(t), { renderer: canvas, interactive: false, color: colorOf(t.type), weight: 3, opacity: 0.6, smoothFactor: 1.5 });
     lines.addLayer(t.line);
   }
   drawHighlight();
@@ -71,7 +75,10 @@ function drawTracks() {
 
 function drawHighlight() {
   highlight?.remove();
-  highlight = selected && L.polyline(latLngs(selected), { renderer: canvas, interactive: false, color: SELECTED, weight: 6 }).addTo(map);
+  if (!selected) { highlight = null; return; }
+  // weißer Rand, damit die Auswahl auch neben blau eingefärbten Touren auffällt
+  const line = (color, weight) => L.polyline(latLngs(selected), { renderer: canvas, interactive: false, color, weight, opacity: 1 });
+  highlight = L.layerGroup([line('#fff', 11), line(SELECTED, 6)]).addTo(map);
 }
 
 /** Datum an die Linie: auf den sichtbaren Punkt, der der Bildmitte am nächsten ist. */
@@ -98,7 +105,7 @@ function drawLabels() {
     if (!hit) continue;
     used.push(hit[0]);
     labels.addLayer(L.marker([hit[1], hit[2]], { interactive: false, keyboard: false,
-      icon: L.divIcon({ className: 'date-label', html: el('b', { textContent: date(t) }) }) }));
+      icon: L.divIcon({ className: 'date-label', html: el('b', { textContent: date(t), style: `border-color: ${colorOf(t.type)}` }) }) }));
   }
 }
 
@@ -222,8 +229,21 @@ function showTours(list, title) {
   openSheet(title, ...rows, whole);
 }
 
+function recolor() {
+  store.set('colors', colors);
+  for (const t of tracks) t.line?.setStyle({ color: colorOf(t.type) });
+}
+
 $('btn-filter').onclick = () => {
   closeSheet();
+  const pickers = [];
+  const reset = el('button', { className: 'link', type: 'button', textContent: 'Farben zurücksetzen', hidden: !Object.keys(colors).length, onclick: () => {
+    for (const type of Object.keys(colors)) delete colors[type];
+    for (const p of pickers) p.value = COLOR;
+    reset.hidden = true;
+    recolor();
+    drawLabels();
+  } });
   const count = new Map();
   for (const t of tracks) count.set(t.type, (count.get(t.type) ?? 0) + 1);
   const rows = [...count].sort((a, b) => b[1] - a[1]).map(([type, n]) => {
@@ -233,9 +253,13 @@ $('btn-filter').onclick = () => {
       drawTracks();
       updateAnswer();
     } });
-    return el('label', { className: 'type' }, box, el('span', { textContent: type }), el('small', { textContent: n.toLocaleString('de-DE') }));
+    const picker = el('input', { type: 'color', value: colorOf(type), ariaLabel: `Farbe für ${type}`,
+      oninput: () => { colors[type] = picker.value; reset.hidden = false; recolor(); }, onchange: drawLabels });
+    pickers.push(picker);
+    return el('div', { className: 'type' },
+      el('label', {}, box, el('span', { textContent: type }), el('small', { textContent: n.toLocaleString('de-DE') })), picker);
   });
-  openSheet('Welche Touren zeigen?', ...(rows.length ? rows : [el('p', { textContent: 'Noch keine Tracks importiert.' })]));
+  openSheet('Welche Touren zeigen?', ...(rows.length ? [...rows, reset] : [el('p', { textContent: 'Noch keine Tracks importiert.' })]));
 };
 
 function showMenu(message) {

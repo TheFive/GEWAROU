@@ -20,6 +20,12 @@ Das ergibt `Daten/Tracks.gewarou` mit wenigen MB. Per AirDrop oder iCloud Drive 
 
 **Neue Touren:** einzelne GPX-Dateien direkt am iPhone importieren. Schon vorhandene werden übersprungen.
 
+## Farben und graue Karte
+
+Unter **Filter** hat jede Art von Tour ein Farbfeld. Ohne eigene Wahl sind alle Touren rot. Die App merkt sich die Farben auf dem Gerät.
+
+Oben links lässt sich die Karte auf **Grau** umstellen, dann heben sich die farbigen Touren besser ab.
+
 ## Offline
 
 App und Tracks sind immer da. Der Kartenhintergrund ist da, wo man ihn schon angesehen hat (höchstens 3.000 Kacheln). Vor einer Tour also das Gebiet einmal zu Hause ansehen.
