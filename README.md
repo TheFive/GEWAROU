@@ -1,24 +1,33 @@
 # GEWAROU
 
-**War ich hier schon mal?** Eine Karte fürs iPhone, die den eigenen Standort und alle früheren Touren aus Runmeter zeigt, mit Datum. Läuft nach der Installation auch ohne Internet.
+**Deutsch** · [English](README.en.md)
+
+**War ich hier schon mal?** Eine Karte fürs iPhone, die den eigenen Standort und alle früheren Touren zeigt, mit Datum. Die Touren kommen als GPX-Dateien aus einer Tracking-App, getestet ist [Runmeter](https://runmeter.com). Läuft nach der Installation auch ohne Internet, ohne Konto und ohne eigenen Server.
+
+App: **https://thefive.github.io/GEWAROU/**
 
 ## Installieren (iPhone)
 
-1. Die Web-Adresse der App in Safari öffnen.
+1. https://thefive.github.io/GEWAROU/ in Safari öffnen.
 2. Teilen → **Zum Home-Bildschirm**.
 3. App vom Home-Bildschirm starten und den Standort erlauben.
 
 Der Import muss in der App auf dem Home-Bildschirm passieren, nicht im Safari-Tab. Beide haben getrennte Speicher.
 
+## Installieren (Android)
+
+Die Adresse in Chrome öffnen, dann im Menü (⋮) **Zum Startbildschirm hinzufügen** oder **App installieren** wählen. Die technischen Voraussetzungen sind erfüllt, auf einem Android-Gerät getestet ist die App aber noch nicht. Hinweise in der App sprechen vom iPhone.
+
 ## Tracks importieren
 
-**Ganzes Archiv:** in Runmeter alles als GPX exportieren, das ZIP nach `Daten/` legen und auf dem Mac ausführen (Node 22 oder neuer):
+1. In Runmeter alle Touren als GPX exportieren und das ZIP in der Dateien-App sichern.
+2. In der App **Tracks → Tracks importieren** antippen und das ZIP auswählen.
 
-    node konvertieren.mjs
+Das Entpacken übernimmt die App. Bei vielen Touren kann das eine Weile dauern, solange die App offen lassen.
 
-Das ergibt `Daten/Tracks.gewarou` mit wenigen MB. Per AirDrop oder iCloud Drive in die Dateien-App des iPhones bringen, dann in der App **Tracks → Tracks importieren**.
+**Neue Touren:** genauso, als einzelne GPX-Datei oder wieder als ZIP. Schon vorhandene werden übersprungen.
 
-**Neue Touren:** einzelne GPX-Dateien direkt am iPhone importieren. Schon vorhandene werden übersprungen.
+Welche Dateien und ZIPs gehen und woher die Art einer Tour kommt, steht in [IMPORT.md](IMPORT.md).
 
 ## Farben und graue Karte
 
@@ -28,7 +37,7 @@ Oben links lässt sich die Karte auf **Grau** umstellen, dann heben sich die far
 
 ## Heatmap
 
-Unter **Filter** lässt sich von **Linien** auf **Heatmap** umschalten. Die Farbe zeigt dann, wie viele Touren an einer Stelle entlangführen: dunkelrot für eine, gelb ab 300. Viel begangene Wege werden außerdem breiter. Die Auswahl nach Art gilt auch hier, die eigenen Farben nur bei den Linien.
+Im Ebenen-Menü oben links lassen sich die **Routen** von **Linien** auf **Heatmap** umschalten. Die Farbe zeigt dann, wie viele Touren an einer Stelle entlangführen: dunkelrot für eine, gelb ab 300. Viel begangene Wege werden außerdem breiter. Die Auswahl nach Art unter **Filter** gilt auch hier, die eigenen Farben nur bei den Linien.
 
 ## Offline
 
@@ -45,6 +54,8 @@ Wird die App vom iPhone gelöscht, sind auch die Tracks dort weg. Das Archiv als
     npm test     # Tests
     npm start    # http://localhost:8080
 
-Es gibt keinen Build-Schritt. Nach jeder Änderung an der App `VERSION` in `sw.js` erhöhen, sonst bekommen installierte Geräte sie nicht.
+Aufbau und Regeln stehen in [AGENTS.md](AGENTS.md), auch für KI-Assistenten. Es gibt keinen Build-Schritt. Nach jeder Änderung an der App `VERSION` in `sw.js` erhöhen, sonst bekommen installierte Geräte sie nicht.
 
-Kartendaten © OpenStreetMap-Mitwirkende. Leaflet: BSD-2-Clause, siehe `vendor/leaflet/LICENSE`.
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE). Kartendaten © OpenStreetMap-Mitwirkende. Leaflet: BSD-2-Clause, siehe `vendor/leaflet/LICENSE`.
