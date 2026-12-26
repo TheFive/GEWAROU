@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](README.en.md)
 
-**War ich hier schon mal?** Eine Karte fürs iPhone, die den eigenen Standort und alle früheren Touren zeigt, mit Datum. Die Touren kommen als GPX-Dateien aus einer Tracking-App, getestet ist [Runmeter](https://runmeter.com). Läuft nach der Installation auch ohne Internet, ohne Konto und ohne eigenen Server.
+**War ich hier schon mal?** Eine Karte fürs iPhone, die den eigenen Standort und alle früheren Touren zeigt, mit Datum. Die Touren kommen als GPX-Dateien aus einer Tracking-App, getestet ist [Runmeter](https://runmeter.com). Läuft nach der Installation auch ohne Internet, ohne Konto und ohne eigenen Server. Die Oberfläche ist deutsch oder englisch, je nach Sprache des Browsers.
 
 App: **https://thefive.github.io/GEWAROU/**
 
@@ -41,7 +41,9 @@ Im Ebenen-Menü oben links lassen sich die **Routen** von **Linien** auf **Heatm
 
 ## Offline
 
-App und Tracks sind immer da. Der Kartenhintergrund ist da, wo man ihn schon angesehen hat (höchstens 3.000 Kacheln). Vor einer Tour also das Gebiet einmal zu Hause ansehen.
+App und Tracks sind immer da. Der Kartenhintergrund braucht Internet. Schon angesehene Ausschnitte bleiben eine Zeit lang im Zwischenspeicher (höchstens 3.000 Kacheln), damit sie nicht jedes Mal neu geladen werden.
+
+Karten auf Vorrat laden kann die App bewusst nicht: Die [Regeln der OpenStreetMap-Server](https://operations.osmfoundation.org/policies/tiles/) erlauben das nicht.
 
 ## Datenschutz
 

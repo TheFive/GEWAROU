@@ -6,12 +6,28 @@ const $ = id => document.getElementById(id);
 const COLOR = '#c2185b', SELECTED = '#0b57d0', HEAT_LABEL = '#820019';
 const LABEL_ZOOM = 14, MAX_LABELS = 25;
 
-const fmtDate = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const fmtDay = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
-const date = (t, f = fmtDate) => (t.start == null ? 'ohne Datum' : f.format(t.start));
-const km = m => `${(m / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} km`;
+// ---------- Sprache ----------
+// Deutsch, wenn der Browser so eingestellt ist, sonst Englisch. Beide Texte stehen immer nebeneinander: tr('deutsch', 'english')
+const lang = navigator.language || 'en', DE = /^de\b/i.test(lang);
+const tr = (de, en) => (DE ? de : en);
+const locale = DE ? 'de-DE' : /^en\b/i.test(lang) ? lang : 'en-GB';
+const month = tr('2-digit', 'short'); // englisch ausgeschrieben, sonst sind Tag und Monat verwechselbar
+document.documentElement.lang = tr('de', 'en');
+document.title = tr('GEWAROU – War ich hier schon mal?', 'GEWAROU – Have I been here before?');
+if (!DE) {
+  $('answer').children[0].textContent = 'Loading tracks …';
+  $('btn-locate').ariaLabel = 'Where am I?';
+  $('sheet-close').ariaLabel = 'Close';
+}
+
+const fmtDate = new Intl.DateTimeFormat(locale, { day: '2-digit', month, year: 'numeric' });
+const fmtDay = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month, year: 'numeric' });
+const num = n => n.toLocaleString(locale);
+const typeName = type => (type === 'Unbekannt' ? tr('Unbekannt', 'Unknown') : type); // gespeichert wird immer „Unbekannt“
+const date = (t, f = fmtDate) => (t.start == null ? tr('ohne Datum', 'no date') : f.format(t.start));
+const km = m => `${(m / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })} km`;
 const hours = s => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')} h`;
-const tours = n => (n === 1 ? '1 Tour' : `${n.toLocaleString('de-DE')} Touren`);
+const tours = n => (n === 1 ? tr('1 Tour', '1 tour') : `${num(n)} ${tr('Touren', 'tours')}`);
 
 function el(tag, props = {}, ...kids) {
   const e = Object.assign(document.createElement(tag), props);
@@ -28,7 +44,7 @@ const store = {
 let tracks = [];           // alle, neueste zuerst
 let selected = null;
 let pos = null;            // { lat, lon, acc }
-let posError = '';
+let posError = '', denied = false;
 let follow = true;
 let ready = false;
 const enabled = { Wanderung: true, Walk: true, Unbekannt: true, ...store.get('types', {}) };
@@ -41,7 +57,7 @@ let heatOn = store.get('mode', 'linien') === 'heatmap';
 const view = store.get('view', { c: [51.2, 10.4], z: 6 });
 const map = L.map('map', { zoomControl: false, preferCanvas: true }).setView(view.c, view.z);
 map.attributionControl.setPrefix(false);
-const osmCredit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende';
+const osmCredit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' + tr('-Mitwirkende', ' contributors');
 const osm = className => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   { maxZoom: 19, crossOrigin: true, attribution: osmCredit, className });
 const bases = {
@@ -51,8 +67,8 @@ const bases = {
     { maxZoom: 19, maxNativeZoom: 17, crossOrigin: true, attribution: `${osmCredit}, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)` }),
 };
 (bases[store.get('base', 'Karte')] ?? bases.Karte).addTo(map);
-const layerMenu = L.control.layers(bases, null, { position: 'topleft' }).addTo(map);
-map.on('baselayerchange', e => store.set('base', e.name));
+const layerMenu = L.control.layers({ [tr('Karte', 'Map')]: bases.Karte, [tr('Grau', 'Grey')]: bases.Grau, Topo: bases.Topo }, null, { position: 'topleft' }).addTo(map);
+map.on('baselayerchange', e => store.set('base', Object.keys(bases).find(k => bases[k] === e.layer)));
 
 const canvas = L.canvas({ padding: 0.2 });
 const lines = L.layerGroup().addTo(map);
@@ -87,9 +103,9 @@ function drawTracks() {
   } }), ` ${label}`);
   document.body.classList.toggle('heat', heatOn);
   const list = layerMenu.getContainer().querySelector('.leaflet-control-layers-list');
-  list.prepend(el('strong', { textContent: 'Karte' }));
-  list.append(el('div', { className: 'routes' }, el('strong', { textContent: 'Routen' }), mode('Linien', false), mode('Heatmap', true),
-    el('div', { className: 'legend' }, el('span', { textContent: '1 Tour' }), el('i'), el('span', { textContent: `ab ${MAX_TOURS}` }))));
+  list.prepend(el('strong', { textContent: tr('Karte', 'Map') }));
+  list.append(el('div', { className: 'routes' }, el('strong', { textContent: tr('Routen', 'Routes') }), mode(tr('Linien', 'Lines'), false), mode('Heatmap', true),
+    el('div', { className: 'legend' }, el('span', { textContent: tours(1) }), el('i'), el('span', { textContent: tr(`ab ${MAX_TOURS}`, `${MAX_TOURS}+`) }))));
 }
 
 function drawHighlight() {
@@ -139,7 +155,7 @@ map.on('click', e => {
   // Trefferfläche: 22 Pixel um den Finger
   const m = 22 * 40075016 * Math.cos(e.latlng.lat * Math.PI / 180) / (256 * 2 ** map.getZoom());
   const hits = nearby(tracks.filter(isOn), e.latlng.lat, e.latlng.lng, m);
-  if (hits.length) showTours(hits, tours(hits.length) + ' an dieser Stelle');
+  if (hits.length) showTours(hits, tours(hits.length) + tr(' an dieser Stelle', ' at this spot'));
   else closeSheet();
 });
 
@@ -155,7 +171,7 @@ function setFollow(on) {
 map.on('dragstart', () => setFollow(false));
 
 function startWatch() {
-  if (!navigator.geolocation) { posError = 'Dieses Gerät liefert keinen Standort'; return updateAnswer(); }
+  if (!navigator.geolocation) { posError = tr('Dieses Gerät liefert keinen Standort', 'This device provides no location'); return updateAnswer(); }
   if (watch != null) navigator.geolocation.clearWatch(watch);
   watch = navigator.geolocation.watchPosition(({ coords: c }) => {
     const first = !pos;
@@ -168,7 +184,8 @@ function startWatch() {
     clearTimeout(answerTimer);
     answerTimer = setTimeout(() => { updateAnswer(); drawLabels(); }, Math.max(0, lastAnswer + 1000 - Date.now()));
   }, err => {
-    posError = err.code === 1 ? 'Standort ist nicht freigegeben' : 'Kein GPS-Empfang';
+    denied = err.code === 1;
+    posError = denied ? tr('Standort ist nicht freigegeben', 'Location access is off') : tr('Kein GPS-Empfang', 'No GPS signal');
     updateAnswer();
   }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
 }
@@ -193,16 +210,16 @@ function updateAnswer() {
     if (b.textContent !== sub) b.textContent = sub;
     $('answer').classList.toggle('yes', yes);
   };
-  if (!tracks.length) return set('Noch keine Tracks', 'Hier tippen, um sie zu importieren');
-  if (posError) return set(posError, posError.includes('freigegeben') ? 'iPhone: Einstellungen → Datenschutz → Ortungsdienste' : 'Die Karte kannst du trotzdem benutzen');
-  if (!pos) return set('Standort wird gesucht …', '');
+  if (!tracks.length) return set(tr('Noch keine Tracks', 'No tracks yet'), tr('Hier tippen, um sie zu importieren', 'Tap here to import them'));
+  if (posError) return set(posError, denied ? (/iPhone|iPad/.test(navigator.userAgent) ? tr('iPhone: Einstellungen → Datenschutz → Ortungsdienste', 'iPhone: Settings → Privacy → Location Services') : tr('Bitte in den Einstellungen von Browser oder Gerät erlauben', 'Please allow it in your browser or device settings')) : tr('Die Karte kannst du trotzdem benutzen', 'You can still use the map'));
+  if (!pos) return set(tr('Standort wird gesucht …', 'Finding your location …'), '');
   performance.mark('here');
   const all = here(), on = all.filter(isOn), other = all.length - on.length;
   performance.measure('here', 'here');
-  const more = other ? ` · ${other}× mit ausgeblendeter Art` : '';
-  const acc = pos.acc > 100 ? ` · GPS ungenau (±${Math.round(pos.acc)} m)` : '';
-  if (on.length) set(`Hier warst du ${on.length}×`, `zuletzt ${date(on[0])}${more}${acc}`, true);
-  else set('Hier warst du noch nicht', `Umkreis ${Math.round(radius())} m${more}${acc}`);
+  const more = other ? tr(` · ${other}× mit ausgeblendeter Art`, ` · ${other}× with a hidden type`) : '';
+  const acc = pos.acc > 100 ? ` · ${tr('GPS ungenau', 'GPS inaccurate')} (±${Math.round(pos.acc)} m)` : '';
+  if (on.length) set(tr(`Hier warst du ${on.length}×`, `You have been here ${on.length}×`), `${tr('zuletzt', 'last:')} ${date(on[0])}${more}${acc}`, true);
+  else set(tr('Hier warst du noch nicht', 'You have not been here yet'), `${tr('Umkreis', 'within')} ${Math.round(radius())} m${more}${acc}`);
 }
 
 $('answer').onclick = () => {
@@ -210,7 +227,7 @@ $('answer').onclick = () => {
   if (!tracks.length) return showMenu();
   if (!pos) return startWatch();
   const all = here();
-  if (all.length) showTours(all, tours(all.length) + ' hier');
+  if (all.length) showTours(all, tours(all.length) + tr(' hier', ' here'));
 };
 
 // ---------- Unteres Blatt ----------
@@ -220,6 +237,8 @@ function openSheet(title, ...body) {
   $('sheet-body').scrollTop = 0;
   $('sheet').hidden = false;
 }
+// Kartenhinweis (© OpenStreetMap) über das Blatt schieben, er muss sichtbar bleiben
+new ResizeObserver(() => document.body.style.setProperty('--sheet', `${$('sheet').offsetHeight}px`)).observe($('sheet'));
 function select(t) { selected = t; drawHighlight(); drawLabels(); }
 function closeSheet() {
   $('sheet').hidden = true;
@@ -229,13 +248,13 @@ $('sheet-close').onclick = closeSheet;
 
 function showTours(list, title) {
   if (selected) select(null);
-  const whole = el('button', { className: 'link', type: 'button', textContent: 'Ganze Tour zeigen', hidden: true, onclick: () => {
+  const whole = el('button', { className: 'link', type: 'button', textContent: tr('Ganze Tour zeigen', 'Show whole tour'), hidden: true, onclick: () => {
     setFollow(false);
     const [s, w, n, e] = selected.bbox;
     map.fitBounds([[s, w], [n, e]], { paddingTopLeft: [20, 100], paddingBottomRight: [20, $('sheet').offsetHeight + 20] });
   } });
   const rows = list.map(t => {
-    const info = [t.type, km(t.dist), t.dur && hours(t.dur), t.name].filter(Boolean).join(' · ');
+    const info = [typeName(t.type), km(t.dist), t.dur && hours(t.dur), t.name].filter(Boolean).join(' · ');
     const row = el('button', { className: 'tour', type: 'button', onclick: () => {
       $('sheet-body').querySelector('.sel')?.classList.remove('sel');
       row.classList.add('sel');
@@ -256,7 +275,7 @@ function recolor() {
 $('btn-filter').onclick = () => {
   closeSheet();
   const pickers = [];
-  const reset = el('button', { className: 'link reset', type: 'button', textContent: 'Farben zurücksetzen', hidden: !Object.keys(colors).length, onclick: () => {
+  const reset = el('button', { className: 'link reset', type: 'button', textContent: tr('Farben zurücksetzen', 'Reset colours'), hidden: !Object.keys(colors).length, onclick: () => {
     for (const type of Object.keys(colors)) delete colors[type];
     for (const p of pickers) p.value = COLOR;
     reset.hidden = true;
@@ -272,31 +291,35 @@ $('btn-filter').onclick = () => {
       drawTracks();
       updateAnswer();
     } });
-    const picker = el('input', { type: 'color', value: colorOf(type), ariaLabel: `Farbe für ${type}`,
+    const picker = el('input', { type: 'color', value: colorOf(type), ariaLabel: `${tr('Farbe für', 'Colour for')} ${typeName(type)}`,
       oninput: () => { colors[type] = picker.value; reset.hidden = false; recolor(); }, onchange: drawLabels });
     pickers.push(picker);
     return el('div', { className: 'type' },
-      el('label', {}, box, el('span', { textContent: type }), el('small', { textContent: n.toLocaleString('de-DE') })), picker);
+      el('label', {}, box, el('span', { textContent: typeName(type) }), el('small', { textContent: num(n) })), picker);
   });
-  openSheet('Welche Touren zeigen?', ...(rows.length ? [...rows, reset] : [el('p', { textContent: 'Noch keine Tracks importiert.' })]));
+  openSheet(tr('Welche Touren zeigen?', 'Which tours to show?'), ...(rows.length ? [...rows, reset] : [el('p', { textContent: tr('Noch keine Tracks importiert.', 'No tracks imported yet.') })]));
 };
 
 function showMenu(message) {
   closeSheet();
   const parts = [];
   if (message) parts.push(el('p', { textContent: message }));
+  if (!tracks.length) parts.push(el('p', { textContent: tr('War ich hier schon mal? Die App zeigt deine früheren Touren auf der Karte und sagt dir, wann du zuletzt hier warst.',
+    'Have I been here before? This app shows your past tours on the map and tells you when you were last here.') }));
   parts.push(
-    el('p', { textContent: tracks.length ? `${tours(tracks.length)} gespeichert, neueste vom ${date(tracks[0])}.` : 'Noch keine Tracks gespeichert.' }),
-    el('button', { className: 'big', type: 'button', textContent: 'Tracks importieren', onclick: () => $('file').click() }),
-    el('p', { className: 'muted', textContent: 'Das ZIP mit allen Touren aus Runmeter oder einzelne GPX-Dateien. Bereits vorhandene Touren werden übersprungen. Alles bleibt auf diesem Gerät.' }));
-  if (tracks.length) parts.push(el('button', { className: 'link danger', type: 'button', textContent: 'Alle Tracks löschen', onclick: async () => {
-    if (!confirm(`Wirklich alle ${tours(tracks.length)} von diesem Gerät löschen?`)) return;
-    try { await clearTracks(); } catch (e) { return showMenu(`Löschen fehlgeschlagen: ${e?.message}`); }
+    el('p', { textContent: tracks.length ? tr(`${tours(tracks.length)} gespeichert, neueste vom ${date(tracks[0])}.`, `${tours(tracks.length)} stored, latest: ${date(tracks[0])}.`) : tr('Noch keine Tracks gespeichert.', 'No tracks stored yet.') }),
+    el('button', { className: 'big', type: 'button', textContent: tr('Tracks importieren', 'Import tracks'), onclick: () => $('file').click() }),
+    el('p', { className: 'muted', textContent: tr('GPX-Dateien einzeln oder als ZIP, zum Beispiel der Export aus Runmeter. Bereits vorhandene Touren werden übersprungen. Alles bleibt auf diesem Gerät.',
+      'Single GPX files or a ZIP of them, for example the export from Runmeter. Tours you already have are skipped. Everything stays on this device.') }));
+  if (tracks.length) parts.push(el('button', { className: 'link danger', type: 'button', textContent: tr('Alle Tracks löschen', 'Delete all tracks'), onclick: async () => {
+    if (!confirm(tr(`Wirklich alle ${tours(tracks.length)} von diesem Gerät löschen?`, `Really delete all ${tours(tracks.length)} from this device?`))) return;
+    try { await clearTracks(); } catch (e) { return showMenu(`${tr('Löschen fehlgeschlagen', 'Deleting failed')}: ${e?.message}`); }
     tracks = [];
     drawTracks();
     updateAnswer();
     showMenu();
   } }));
+  parts.push(el('a', { className: 'link', href: tr('https://github.com/TheFive/GEWAROU#readme', 'https://github.com/TheFive/GEWAROU/blob/main/README.en.md'), target: '_blank', rel: 'noopener', textContent: tr('Anleitung und Quellcode', 'Instructions and source code') }));
   openSheet('Tracks', ...parts);
 }
 $('btn-menu').onclick = () => showMenu();
@@ -307,8 +330,8 @@ $('file').onchange = async () => {
   $('file').value = '';
   if (!files.length || !ready) return;
   closeSheet();
-  const bar = el('progress', { max: 1, value: 0 }), info = el('p', { textContent: 'Lese Dateien …' });
-  openSheet('Import läuft', info, bar);
+  const bar = el('progress', { max: 1, value: 0 }), info = el('p', { textContent: tr('Lese Dateien …', 'Reading files …') });
+  openSheet(tr('Import läuft', 'Importing'), info, bar);
   $('sheet-close').hidden = $('tools').hidden = true;
 
   const known = new Set(tracks.map(t => t.id)), added = [], bad = [];
@@ -318,10 +341,11 @@ $('file').onchange = async () => {
     if (Date.now() - last < 100) return;
     last = Date.now();
     bar.value = i / n;
-    info.textContent = `${i} von ${n} Dateien`;
+    info.textContent = tr(`${i} von ${n} Dateien`, `${i} of ${n} files`);
     await new Promise(r => setTimeout(r));
   };
   let msg;
+  const first = !tracks.length;
   try {
     for (const [i, f] of files.entries()) {
       try {
@@ -345,15 +369,20 @@ $('file').onchange = async () => {
     for (const t of added) if (!old.has(t.type)) enabled[t.type] ??= true;
     store.set('types', enabled);
     tracks = [...tracks, ...added].sort(newestFirst);
-    msg = [`${tours(added.length)} neu importiert`, dup && `${dup} schon vorhanden`, empty && `${empty} ohne Strecke`,
-      bad.length && `${bad.length} nicht lesbar: ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? ' …' : ''}`].filter(Boolean).join(', ') + '.';
+    msg = [`${tours(added.length)} ${tr('neu importiert', 'imported')}`, dup && `${dup} ${tr('schon vorhanden', 'already there')}`, empty && `${empty} ${tr('ohne Strecke', 'without a track')}`,
+      bad.length && `${bad.length} ${tr('nicht lesbar', 'unreadable')}: ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? ' …' : ''}`].filter(Boolean).join(', ') + '.';
   } catch (e) {
-    msg = `Speichern fehlgeschlagen, es wurde nichts übernommen: ${e?.message ?? e}`;
+    msg = `${tr('Speichern fehlgeschlagen, es wurde nichts übernommen', 'Saving failed, nothing was imported')}: ${e?.message ?? e}`;
   }
   $('sheet-close').hidden = $('tools').hidden = false;
   drawTracks();
   updateAnswer();
   showMenu(msg);
+  // ohne Standort stünde die Karte irgendwo: neueste Tour zeigen
+  if (first && tracks.length && !pos) {
+    const [s, w, n, e] = tracks[0].bbox;
+    map.fitBounds([[s, w], [n, e]], { maxZoom: 15, paddingTopLeft: [20, 100], paddingBottomRight: [20, $('sheet').offsetHeight + 20] });
+  }
 };
 
 // ---------- Start ----------
@@ -367,7 +396,7 @@ try {
   updateAnswer();
   if (!tracks.length) showMenu();
 } catch (e) {
-  $('answer').children[0].textContent = 'Tracks konnten nicht geladen werden';
+  $('answer').children[0].textContent = tr('Tracks konnten nicht geladen werden', 'Could not load tracks');
   $('answer').children[1].textContent = e?.message ?? '';
 }
 performance.mark('bereit');

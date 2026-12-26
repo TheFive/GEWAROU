@@ -29,9 +29,9 @@ ZIP files must be unencrypted, and either uncompressed or compressed with Deflat
 
 | In the app | From the GPX file | If missing |
 |---|---|---|
-| Type | `<type>` in `<trk>`, before the first point | "Unbekannt" (unknown) |
+| Type | `<type>` in `<trk>`, before the first point | "Unknown" |
 | Name | `<name>` in `<trk>`, before the first point | empty |
-| Date | `abvio:startTime` (Runmeter), otherwise `<time>` of the first point | "ohne Datum" (no date) |
+| Date | `abvio:startTime` (Runmeter), otherwise `<time>` of the first point | "no date" |
 | Duration | `abvio:runTime` (Runmeter), otherwise first to last point, including breaks | not shown |
 | Distance | `abvio:distance` (Runmeter), otherwise calculated from the points | |
 

@@ -41,6 +41,7 @@ button:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
 .big, .link { display: block; width: 100%; min-height: 48px; margin-top: 12px; border-radius: 12px; font-weight: 600; }
 .big { background: var(--green); color: #fff; }
 .link { color: #0b57d0; }
+a.link { display: grid; place-items: center; text-decoration: none; }
 .danger { color: #b3261e; }
 progress { width: 100%; accent-color: var(--green); }
 
@@ -49,7 +50,7 @@ progress { width: 100%; accent-color: var(--green); }
   background: #fff; border: 2px solid var(--track); border-radius: 9px; }
 .grau { filter: grayscale(1) contrast(.75) brightness(1.15); }
 .leaflet-top { margin-top: calc(var(--top) + 84px); }
-.leaflet-bottom { margin-bottom: var(--bottom); }
+.leaflet-bottom { margin-bottom: max(var(--bottom), var(--sheet, 0px)); }
 .leaflet-control-layers-toggle { width: 44px !important; height: 44px !important; }
 .leaflet-control-layers label { padding: 6px 2px; font-size: 16px; }
 .leaflet-control-layers-list strong { display: block; padding: 4px 2px; }

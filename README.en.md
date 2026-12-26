@@ -6,7 +6,7 @@
 
 App: **https://thefive.github.io/GEWAROU/**
 
-The interface is in German. Button names below are given as they appear in the app, with a translation.
+The interface is in German if your browser is set to German, otherwise in English.
 
 ## Install (iPhone)
 
@@ -23,7 +23,7 @@ Open the address in Chrome, then choose **Add to Home screen** or **Install app*
 ## Import tracks
 
 1. In Runmeter, export all tours as GPX and save the ZIP in the Files app.
-2. In the app, tap **Tracks → Tracks importieren** (import tracks) and select the ZIP.
+2. In the app, tap **Tracks → Import tracks** and select the ZIP.
 
 The app unpacks it for you. With many tours this can take a while; keep the app open until it is done.
 
@@ -35,15 +35,17 @@ The app unpacks it for you. With many tours this can take a while; keep the app 
 
 Each tour type has a colour field under **Filter**. Until you choose colours, all tours are red. The app remembers them on the device.
 
-The layer menu at the top left can switch the map to **Grau** (grey), which makes the coloured tours stand out.
+The layer menu at the top left can switch the map to **Grey**, which makes the coloured tours stand out.
 
 ## Heatmap
 
-In the same menu, **Routen** (routes) switches from **Linien** (lines) to **Heatmap**. The colour then shows how many tours pass a spot: dark red for one, yellow from 300. Paths you use often also get wider. The type selection under **Filter** applies here too; your own colours apply to lines only.
+In the same menu, **Routes** switches from **Lines** to **Heatmap**. The colour then shows how many tours pass a spot: dark red for one, yellow from 300. Paths you use often also get wider. The type selection under **Filter** applies here too; your own colours apply to lines only.
 
 ## Offline
 
-The app and your tracks are always available. The map background is available wherever you have already viewed it (up to 3,000 tiles). So look at the area once at home before a tour.
+The app and your tracks are always available. The map background needs internet. Areas you have already viewed stay in a cache for a while (up to 3,000 tiles), so they are not downloaded again every time.
+
+The app deliberately cannot download maps in advance: the [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/) does not allow it.
 
 ## Privacy
 

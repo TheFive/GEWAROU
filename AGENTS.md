@@ -28,7 +28,8 @@ Ein Track: `{ id, start, name, type, dist, dur, bbox: [s, w, n, e], segs: [Float
 - **Ein Push auf `main` geht sofort online** (GitHub Pages).
 - Kein Build-Schritt, keine Laufzeit-Abhängigkeiten über das mitgelieferte Leaflet 1.9.4 (`vendor/`) hinaus.
 - Neue fremde Server müssen in die Content-Security-Policy in `index.html`. Die App soll ohne auskommen.
-- Oberfläche, Kommentare und Commits auf Deutsch.
+- **Kachel-Regeln von OpenStreetMap einhalten** (https://operations.osmfoundation.org/policies/tiles/): kein Vorausladen, keine Offline-Karten, der Hinweis „© OpenStreetMap“ bleibt immer sichtbar.
+- Oberfläche deutsch und englisch: jeder sichtbare Text in `app.js` als `tr('deutsch', 'english')`. Kommentare und Commits auf Deutsch.
 - Ändert sich der Import, `IMPORT.md` mitziehen. `README` und `IMPORT` gibt es auch auf Englisch (`*.en.md`), immer beide Fassungen ändern.
 
 ## Stolperstellen
