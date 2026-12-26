@@ -6,7 +6,7 @@ GEWAROU ist eine offline nutzbare Web-App (PWA) fürs iPhone: „War ich hier sc
 
     npm test                 # Tests (node --test), Node 22 oder neuer
     npm start                # http://localhost:8080, braucht python3
-    node konvertieren.mjs    # Daten/*.zip → Daten/Tracks.gewarou
+    node konvertieren.mjs <Export.zip> [Ziel]    # Archiv verkleinern, siehe --help
 
 ## Aufbau
 
@@ -23,7 +23,7 @@ Ein Track: `{ id, start, name, type, dist, dur, bbox: [s, w, n, e], segs: [Float
 
 ## Regeln
 
-- **Echte Tracks nie veröffentlichen.** `Daten/` ist privat. Keine Orte, Touren oder Bildschirmfotos daraus in Commits, Tests, Doku oder an fremde Dienste. Testdaten sind künstlich.
+- **Echte Tracks nie veröffentlichen.** Sie liegen außerhalb des Repositorys, beim Autor in `../gewarou-data/`, und bleiben dort. Keine Orte, Touren oder Bildschirmfotos daraus in Commits, Tests, Doku oder an fremde Dienste. Testdaten sind künstlich.
 - **Bei jeder Änderung an der App `VERSION` in `sw.js` erhöhen**, neue Dateien in `FILES` eintragen. Sonst bekommen installierte Geräte sie nicht, oder sie fehlen offline.
 - **Ein Push auf `main` geht sofort online** (GitHub Pages).
 - Kein Build-Schritt, keine Laufzeit-Abhängigkeiten über das mitgelieferte Leaflet 1.9.4 (`vendor/`) hinaus.

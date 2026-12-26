@@ -57,7 +57,7 @@ Normalerweise nicht nötig. Scheitert ein sehr großes Archiv auf einem älteren
 
     node konvertieren.mjs Pfad/zum/Export.zip
 
-Dafür muss es einen Ordner `Daten` geben. Dort entsteht `Tracks.gewarou`, das sich in der App genauso importieren lässt wie ein ZIP.
+Das geht unter macOS, Windows und Linux. Neben dem ZIP entsteht `Tracks.gewarou`, das sich in der App genauso importieren lässt wie ein ZIP. Ein anderes Ziel lässt sich als zweiter Parameter angeben, `--help` zeigt alle Angaben.
 
 ## Doppelte Touren
 

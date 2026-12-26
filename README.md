@@ -45,7 +45,7 @@ App und Tracks sind immer da. Der Kartenhintergrund ist da, wo man ihn schon ang
 
 ## Datenschutz
 
-Tracks und Standort bleiben auf dem Gerät. Die Kartenserver von OpenStreetMap und OpenTopoMap sehen, welche Kartenausschnitte geladen werden. `Daten/`, GPX-, ZIP- und `.gewarou`-Dateien sind in `.gitignore` ausgeschlossen.
+Tracks und Standort bleiben auf dem Gerät. Die Kartenserver von OpenStreetMap und OpenTopoMap sehen, welche Kartenausschnitte geladen werden. GPX-, ZIP- und `.gewarou`-Dateien sind in `.gitignore` ausgeschlossen.
 
 Wird die App vom iPhone gelöscht, sind auch die Tracks dort weg. Das Archiv also aufheben.
 

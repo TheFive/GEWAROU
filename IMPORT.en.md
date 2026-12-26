@@ -57,7 +57,7 @@ You normally will not need this. If a very large archive fails on an older devic
 
     node konvertieren.mjs path/to/export.zip
 
-A folder named `Daten` must exist. `Tracks.gewarou` is created there and can be imported in the app just like a ZIP.
+This works on macOS, Windows and Linux. `Tracks.gewarou` is created next to the ZIP and can be imported in the app just like a ZIP. You can give a different destination as a second parameter; `--help` lists the options (in German).
 
 ## Duplicate tours
 

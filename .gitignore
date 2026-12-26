@@ -1,6 +1,4 @@
-# Echte Tracks niemals veröffentlichen
-/Daten/
-/beispiele/
+# Echte Tracks niemals veröffentlichen (sie gehören nicht in dieses Verzeichnis, das hier ist nur das Sicherheitsnetz)
 *.gpx
 *.GPX
 *.zip

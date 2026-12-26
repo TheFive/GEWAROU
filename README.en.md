@@ -47,7 +47,7 @@ The app and your tracks are always available. The map background is available wh
 
 ## Privacy
 
-Tracks and location stay on the device. The map servers of OpenStreetMap and OpenTopoMap see which parts of the map are loaded. `Daten/` and GPX, ZIP and `.gewarou` files are excluded in `.gitignore`.
+Tracks and location stay on the device. The map servers of OpenStreetMap and OpenTopoMap see which parts of the map are loaded. GPX, ZIP and `.gewarou` files are excluded in `.gitignore`.
 
 Deleting the app from the phone also deletes the tracks in it, so keep your archive.
 
