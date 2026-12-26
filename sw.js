@@ -1,6 +1,6 @@
 // Offline: App-Dateien komplett vorhalten, Kartenkacheln beim Ansehen merken.
 // Bei jeder Änderung an der App VERSION erhöhen, sonst bekommt das iPhone sie nicht.
-const VERSION = 3;
+const VERSION = 4;
 const APP = `app-${VERSION}`, TILES = 'tiles';
 const MAX_TILES = 3000, FRESH_MS = 30 * 864e5;
 const FILES = ['./', 'app.js', 'gpx.js', 'heat.js', 'db.js', 'style.css', 'manifest.webmanifest',

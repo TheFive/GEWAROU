@@ -38,12 +38,6 @@ button:focus-visible { outline: 3px solid #1a73e8; outline-offset: 2px; }
 .type input[type=color] { width: 48px; height: 36px; padding: 0; border: 0; background: none; }
 .type span { flex: 1; }
 .type small { color: var(--muted); font-size: 15px; }
-.modes { display: flex; margin: 12px 0; border: 1px solid var(--green); border-radius: 12px; overflow: hidden; }
-.modes button { flex: 1; min-height: 44px; font-weight: 600; color: var(--green); }
-.modes button:focus-visible { outline-offset: -4px; }
-.modes [aria-pressed=true] { background: var(--green); color: #fff; }
-.legend { display: flex; align-items: center; gap: 10px; margin: 12px 0; color: var(--muted); font-size: 15px; }
-.legend i { flex: 1; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #820019, #cd1914, #f57d0f, #ffee5a); }
 .big, .link { display: block; width: 100%; min-height: 48px; margin-top: 12px; border-radius: 12px; font-weight: 600; }
 .big { background: var(--green); color: #fff; }
 .link { color: #0b57d0; }
@@ -58,3 +52,8 @@ progress { width: 100%; accent-color: var(--green); }
 .leaflet-bottom { margin-bottom: var(--bottom); }
 .leaflet-control-layers-toggle { width: 44px !important; height: 44px !important; }
 .leaflet-control-layers label { padding: 6px 2px; font-size: 16px; }
+.leaflet-control-layers-list strong { display: block; padding: 4px 2px; }
+.routes { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.legend { display: flex; align-items: center; gap: 8px; padding: 4px 2px; color: var(--muted); font-size: 14px; white-space: nowrap; }
+.legend i { flex: 1; min-width: 60px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, #820019, #cd1914, #f57d0f, #ffee5a); }
+body:not(.heat) .legend, .heat .type input[type=color], .heat .reset { display: none; }

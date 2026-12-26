@@ -4,7 +4,7 @@ import { loadTracks, saveTracks, clearTracks } from './db.js';
 
 const $ = id => document.getElementById(id);
 const COLOR = '#c2185b', SELECTED = '#0b57d0', HEAT_LABEL = '#820019';
-const LABEL_ZOOM = 14, MAX_LABELS = 25, BIG_ZIP = 50e6;
+const LABEL_ZOOM = 14, MAX_LABELS = 25;
 
 const fmtDate = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const fmtDay = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -51,7 +51,7 @@ const bases = {
     { maxZoom: 19, maxNativeZoom: 17, crossOrigin: true, attribution: `${osmCredit}, SRTM | © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)` }),
 };
 (bases[store.get('base', 'Karte')] ?? bases.Karte).addTo(map);
-L.control.layers(bases, null, { position: 'topleft' }).addTo(map);
+const layerMenu = L.control.layers(bases, null, { position: 'topleft' }).addTo(map);
 map.on('baselayerchange', e => store.set('base', e.name));
 
 const canvas = L.canvas({ padding: 0.2 });
@@ -75,6 +75,21 @@ function drawTracks() {
   }
   drawHighlight();
   drawLabels();
+}
+
+// Zweite Gruppe im Ebenen-Menü: Leaflet kennt nur eine Auswahl „eins von mehreren“
+{
+  const mode = (label, on) => el('label', {}, el('input', { type: 'radio', name: 'routen', className: 'leaflet-control-layers-selector', checked: heatOn === on, onchange: () => {
+    heatOn = on;
+    store.set('mode', on ? 'heatmap' : 'linien');
+    document.body.classList.toggle('heat', on);
+    drawTracks();
+  } }), ` ${label}`);
+  document.body.classList.toggle('heat', heatOn);
+  const list = layerMenu.getContainer().querySelector('.leaflet-control-layers-list');
+  list.prepend(el('strong', { textContent: 'Karte' }));
+  list.append(el('div', { className: 'routes' }, el('strong', { textContent: 'Routen' }), mode('Linien', false), mode('Heatmap', true),
+    el('div', { className: 'legend' }, el('span', { textContent: '1 Tour' }), el('i'), el('span', { textContent: `ab ${MAX_TOURS}` }))));
 }
 
 function drawHighlight() {
@@ -238,19 +253,10 @@ function recolor() {
   for (const t of tracks) t.line?.setStyle({ color: colorOf(t.type) });
 }
 
-function showFilter() {
+$('btn-filter').onclick = () => {
   closeSheet();
-  const mode = (label, on) => el('button', { type: 'button', textContent: label, ariaPressed: String(heatOn === on), onclick: () => {
-    if (heatOn === on) return;
-    heatOn = on;
-    store.set('mode', on ? 'heatmap' : 'linien');
-    drawTracks();
-    showFilter();
-  } });
-  const modes = el('div', { className: 'modes' }, mode('Linien', false), mode('Heatmap', true));
-  const legend = el('div', { className: 'legend', hidden: !heatOn }, el('span', { textContent: '1 Tour' }), el('i'), el('span', { textContent: `ab ${MAX_TOURS}` }));
   const pickers = [];
-  const reset = el('button', { className: 'link', type: 'button', textContent: 'Farben zurücksetzen', hidden: heatOn || !Object.keys(colors).length, onclick: () => {
+  const reset = el('button', { className: 'link reset', type: 'button', textContent: 'Farben zurücksetzen', hidden: !Object.keys(colors).length, onclick: () => {
     for (const type of Object.keys(colors)) delete colors[type];
     for (const p of pickers) p.value = COLOR;
     reset.hidden = true;
@@ -266,15 +272,14 @@ function showFilter() {
       drawTracks();
       updateAnswer();
     } });
-    const picker = el('input', { type: 'color', hidden: heatOn, value: colorOf(type), ariaLabel: `Farbe für ${type}`,
+    const picker = el('input', { type: 'color', value: colorOf(type), ariaLabel: `Farbe für ${type}`,
       oninput: () => { colors[type] = picker.value; reset.hidden = false; recolor(); }, onchange: drawLabels });
     pickers.push(picker);
     return el('div', { className: 'type' },
       el('label', {}, box, el('span', { textContent: type }), el('small', { textContent: n.toLocaleString('de-DE') })), picker);
   });
-  openSheet('Welche Touren zeigen?', modes, legend, ...(rows.length ? [...rows, reset] : [el('p', { textContent: 'Noch keine Tracks importiert.' })]));
-}
-$('btn-filter').onclick = showFilter;
+  openSheet('Welche Touren zeigen?', ...(rows.length ? [...rows, reset] : [el('p', { textContent: 'Noch keine Tracks importiert.' })]));
+};
 
 function showMenu(message) {
   closeSheet();
@@ -283,7 +288,7 @@ function showMenu(message) {
   parts.push(
     el('p', { textContent: tracks.length ? `${tours(tracks.length)} gespeichert, neueste vom ${date(tracks[0])}.` : 'Noch keine Tracks gespeichert.' }),
     el('button', { className: 'big', type: 'button', textContent: 'Tracks importieren', onclick: () => $('file').click() }),
-    el('p', { className: 'muted', textContent: 'Tracks.gewarou vom Mac, einzelne GPX-Dateien oder ein ZIP. Bereits vorhandene Touren werden übersprungen. Alles bleibt auf diesem Gerät.' }));
+    el('p', { className: 'muted', textContent: 'Das ZIP mit allen Touren aus Runmeter oder einzelne GPX-Dateien. Bereits vorhandene Touren werden übersprungen. Alles bleibt auf diesem Gerät.' }));
   if (tracks.length) parts.push(el('button', { className: 'link danger', type: 'button', textContent: 'Alle Tracks löschen', onclick: async () => {
     if (!confirm(`Wirklich alle ${tours(tracks.length)} von diesem Gerät löschen?`)) return;
     try { await clearTracks(); } catch (e) { return showMenu(`Löschen fehlgeschlagen: ${e?.message}`); }
@@ -324,7 +329,6 @@ $('file').onchange = async () => {
         if (kind === 'gewarou') (await unpack(f)).forEach(add);
         else if (kind === 'gpx') add(parseGpx(await f.text()));
         else {
-          if (f.size > BIG_ZIP && !confirm('Das ZIP ist sehr groß. Schneller geht es mit konvertieren.mjs auf dem Mac. Trotzdem hier importieren?')) continue;
           let k = 0;
           for await (const g of zipEntries(f)) {
             try { add(parseGpx(await g.text())); } catch { bad.push(g.name.split('/').pop()); }
@@ -336,6 +340,10 @@ $('file').onchange = async () => {
     }
     await saveTracks(added);
     navigator.storage?.persist?.().catch(() => {});
+    // neue Arten gleich zeigen, bewusst oder bisher ausgeblendete bleiben aus
+    const old = new Set(tracks.map(t => t.type));
+    for (const t of added) if (!old.has(t.type)) enabled[t.type] ??= true;
+    store.set('types', enabled);
     tracks = [...tracks, ...added].sort(newestFirst);
     msg = [`${tours(added.length)} neu importiert`, dup && `${dup} schon vorhanden`, empty && `${empty} ohne Strecke`,
       bad.length && `${bad.length} nicht lesbar: ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? ' …' : ''}`].filter(Boolean).join(', ') + '.';
