@@ -1,8 +1,9 @@
 import { parseGpx, zipEntries, unpack, kindOf, nearby, newestFirst } from './gpx.js';
+import { createHeat, MAX_TOURS } from './heat.js';
 import { loadTracks, saveTracks, clearTracks } from './db.js';
 
 const $ = id => document.getElementById(id);
-const COLOR = '#c2185b', SELECTED = '#0b57d0';
+const COLOR = '#c2185b', SELECTED = '#0b57d0', HEAT_LABEL = '#820019';
 const LABEL_ZOOM = 14, MAX_LABELS = 25, BIG_ZIP = 50e6;
 
 const fmtDate = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -34,6 +35,7 @@ const enabled = { Wanderung: true, Walk: true, Unbekannt: true, ...store.get('ty
 const isOn = t => enabled[t.type] === true;
 const colors = store.get('colors', {}); // nur selbst gewählte Farben, sonst gilt COLOR
 const colorOf = type => colors[type] ?? COLOR;
+let heatOn = store.get('mode', 'linien') === 'heatmap';
 
 // ---------- Karte ----------
 const view = store.get('view', { c: [51.2, 10.4], z: 6 });
@@ -54,6 +56,7 @@ map.on('baselayerchange', e => store.set('base', e.name));
 
 const canvas = L.canvas({ padding: 0.2 });
 const lines = L.layerGroup().addTo(map);
+const heat = createHeat(map);
 const labels = L.layerGroup().addTo(map);
 let highlight = null;
 const latLngs = t => t.segs.map(s => {
@@ -64,7 +67,8 @@ const latLngs = t => t.segs.map(s => {
 
 function drawTracks() {
   lines.clearLayers();
-  for (const t of tracks) {
+  if (heatOn) heat.show(tracks.filter(isOn)); else heat.hide();
+  for (const t of heatOn ? [] : tracks) {
     if (!isOn(t)) continue;
     t.line ??= L.polyline(latLngs(t), { renderer: canvas, interactive: false, color: colorOf(t.type), weight: 3, opacity: 0.6, smoothFactor: 1.5 });
     lines.addLayer(t.line);
@@ -105,7 +109,7 @@ function drawLabels() {
     if (!hit) continue;
     used.push(hit[0]);
     labels.addLayer(L.marker([hit[1], hit[2]], { interactive: false, keyboard: false,
-      icon: L.divIcon({ className: 'date-label', html: el('b', { textContent: date(t), style: `border-color: ${colorOf(t.type)}` }) }) }));
+      icon: L.divIcon({ className: 'date-label', html: el('b', { textContent: date(t), style: `border-color: ${heatOn ? HEAT_LABEL : colorOf(t.type)}` }) }) }));
   }
 }
 
@@ -234,10 +238,19 @@ function recolor() {
   for (const t of tracks) t.line?.setStyle({ color: colorOf(t.type) });
 }
 
-$('btn-filter').onclick = () => {
+function showFilter() {
   closeSheet();
+  const mode = (label, on) => el('button', { type: 'button', textContent: label, ariaPressed: String(heatOn === on), onclick: () => {
+    if (heatOn === on) return;
+    heatOn = on;
+    store.set('mode', on ? 'heatmap' : 'linien');
+    drawTracks();
+    showFilter();
+  } });
+  const modes = el('div', { className: 'modes' }, mode('Linien', false), mode('Heatmap', true));
+  const legend = el('div', { className: 'legend', hidden: !heatOn }, el('span', { textContent: '1 Tour' }), el('i'), el('span', { textContent: `ab ${MAX_TOURS}` }));
   const pickers = [];
-  const reset = el('button', { className: 'link', type: 'button', textContent: 'Farben zurücksetzen', hidden: !Object.keys(colors).length, onclick: () => {
+  const reset = el('button', { className: 'link', type: 'button', textContent: 'Farben zurücksetzen', hidden: heatOn || !Object.keys(colors).length, onclick: () => {
     for (const type of Object.keys(colors)) delete colors[type];
     for (const p of pickers) p.value = COLOR;
     reset.hidden = true;
@@ -253,14 +266,15 @@ $('btn-filter').onclick = () => {
       drawTracks();
       updateAnswer();
     } });
-    const picker = el('input', { type: 'color', value: colorOf(type), ariaLabel: `Farbe für ${type}`,
+    const picker = el('input', { type: 'color', hidden: heatOn, value: colorOf(type), ariaLabel: `Farbe für ${type}`,
       oninput: () => { colors[type] = picker.value; reset.hidden = false; recolor(); }, onchange: drawLabels });
     pickers.push(picker);
     return el('div', { className: 'type' },
       el('label', {}, box, el('span', { textContent: type }), el('small', { textContent: n.toLocaleString('de-DE') })), picker);
   });
-  openSheet('Welche Touren zeigen?', ...(rows.length ? [...rows, reset] : [el('p', { textContent: 'Noch keine Tracks importiert.' })]));
-};
+  openSheet('Welche Touren zeigen?', modes, legend, ...(rows.length ? [...rows, reset] : [el('p', { textContent: 'Noch keine Tracks importiert.' })]));
+}
+$('btn-filter').onclick = showFilter;
 
 function showMenu(message) {
   closeSheet();

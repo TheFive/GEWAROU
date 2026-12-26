@@ -26,6 +26,10 @@ Unter **Filter** hat jede Art von Tour ein Farbfeld. Ohne eigene Wahl sind alle 
 
 Oben links lässt sich die Karte auf **Grau** umstellen, dann heben sich die farbigen Touren besser ab.
 
+## Heatmap
+
+Unter **Filter** lässt sich von **Linien** auf **Heatmap** umschalten. Die Farbe zeigt dann, wie viele Touren an einer Stelle entlangführen: dunkelrot für eine, gelb ab 300. Viel begangene Wege werden außerdem breiter. Die Auswahl nach Art gilt auch hier, die eigenen Farben nur bei den Linien.
+
 ## Offline
 
 App und Tracks sind immer da. Der Kartenhintergrund ist da, wo man ihn schon angesehen hat (höchstens 3.000 Kacheln). Vor einer Tour also das Gebiet einmal zu Hause ansehen.
